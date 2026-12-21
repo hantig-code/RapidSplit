@@ -1,0 +1,7 @@
+RapidSplit 4.2.4:
+* Plan driving: the car that can bring back the most people & boats parks at the take-out – less waiting in the cold
+* Boats bundled into as few cars as possible; nobody drives alone if it can be avoided
+* New: step-by-step “In the morning” and “After paddling”, showing who has to wait
+* Travel costs: choose “Settle via:” first, vehicles now above the legs
+* “All trips” can be collapsed
+* Edge-to-edge display, current exchange rates

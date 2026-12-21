@@ -11,10 +11,10 @@ android {
         // Paket-ID über -PappId=com.hantig.rapidsplit (namespace bleibt app.rapidsplit,
         // die Aktivitätsklasse also unverändert; nur die installierte App-ID ändert sich).
         applicationId project.findProperty("appId") ?: "app.rapidsplit"
-        minSdk 21
+        minSdk 24
         targetSdk 35
-        versionCode 40203
-        versionName "4.2.3"
+        versionCode 40204
+        versionName "4.2.4"
     }
 
     buildTypes {

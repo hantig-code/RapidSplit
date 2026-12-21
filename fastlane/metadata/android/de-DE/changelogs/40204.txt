@@ -1,0 +1,7 @@
+RapidSplit 4.2.4:
+* Fahrt planen: Am Ausstieg parkt das Auto, das danach die meisten Leute & Boote zurückbringt – weniger Warten und Frieren
+* Boote möglichst in einem Auto; niemand fährt allein, wenn es sich vermeiden lässt
+* Neu: Ablauf „Morgens“ und „Nach dem Paddeln“ mit Angabe, wer warten muss
+* Fahrtkosten: erst „Abrechnung über:“ wählen, Fahrzeuge stehen über den Etappen
+* „Alle Touren“ einklappbar
+* Randlose Darstellung, aktuelle Wechselkurse

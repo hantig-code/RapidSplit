@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.view.View;
+import android.view.WindowInsetsController;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
@@ -225,28 +226,36 @@ public class MainActivity extends Activity {
 
     /** Maximal immersiv: Status- UND Navigations-/Gestenleiste transparent, Inhalt zeichnet
      *  edge-to-edge dahinter (oben & unten); die App-Leisten (frosted Header / Tab-Leiste) scheinen durch.
-     *  `hex` bestimmt nur die Icon-Helligkeit (hell/dunkel). */
+     *  `hex` bestimmt nur die Icon-Helligkeit (hell/dunkel).
+     *  4.2.4 (Play-Empfehlung zu 4.2.3): Die durchsichtigen Leisten und der abgeschaltete Kontrast-Scrim kommen aus dem
+     *  Theme (res/values/themes.xml, values-v29) – keine Aufrufe von setStatusBarColor/setNavigationBarColor mehr. Ab API 30
+     *  zeichnet setDecorFitsSystemWindows(false) hinter die Leisten, der WindowInsetsController setzt helle/dunkle
+     *  Symbole; darunter weiter die SYSTEM_UI_FLAG_*. */
     private void applyBars(final String hex) {
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 try {
                     int color = Color.parseColor(hex);
-                    getWindow().setStatusBarColor(Color.TRANSPARENT);
-                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
-                    if (Build.VERSION.SDK_INT >= 29) {
-                        getWindow().setNavigationBarContrastEnforced(false);  // kein grauer Scrim über transparenter Leiste
-                        getWindow().setStatusBarContrastEnforced(false);
-                    }
                     double lum = 0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color);
                     boolean lightBar = lum > 140;   // helle App-Fläche -> dunkle System-Icons
-                    View dv = getWindow().getDecorView();
-                    // Inhalt hinter beide Leisten zeichnen (edge-to-edge oben & unten)
-                    int vis = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-                    if (Build.VERSION.SDK_INT >= 23 && lightBar) vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                    if (Build.VERSION.SDK_INT >= 26 && lightBar) vis |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                    dv.setSystemUiVisibility(vis);
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        getWindow().setDecorFitsSystemWindows(false);
+                        WindowInsetsController c = getWindow().getInsetsController();
+                        if (c != null) {
+                            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                            c.setSystemBarsAppearance(lightBar ? mask : 0, mask);
+                        }
+                    } else {
+                        View dv = getWindow().getDecorView();
+                        // Inhalt hinter beide Leisten zeichnen (edge-to-edge oben & unten)
+                        int vis = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+                        if (Build.VERSION.SDK_INT >= 23 && lightBar) vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        if (Build.VERSION.SDK_INT >= 26 && lightBar) vis |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        dv.setSystemUiVisibility(vis);
+                    }
                 } catch (Exception e) { /* ignore */ }
             }
         });
@@ -259,7 +268,7 @@ public class MainActivity extends Activity {
         /** Anzeigedauer einer Snackbar (ms) nach der System-Einstellung „Zeit zum Reagieren“ (Bedienungshilfen, ab
          *  Android 10, wie die MDC-Snackbar). MIT Aktion („Rückgängig“) und TalkBack: -1 = stehen lassen – großzügiger
          *  als MDC ab Android 10, wie Compose M3/Flutter bei Snackbars mit Aktion. Die Web-App nimmt nie weniger als
-         *  ihren eigenen Wert (8 s ohne, 10 s mit Aktion). Nur lesend. */
+         *  ihren eigenen Wert (4 s, mit und ohne Aktion). Nur lesend. */
         @JavascriptInterface
         public int snackTimeout(int ms, boolean mitAktion) {
             try {
